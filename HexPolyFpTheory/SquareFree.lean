@@ -6,7 +6,7 @@ Authors: Kim Morrison
 
 module
 
-public import HexPolyFpMathlib.Basic
+public import HexPolyFpTheory.Basic
 public import Mathlib.FieldTheory.Separable
 
 public section
@@ -26,7 +26,7 @@ formal derivative is `Polynomial.Separable`, hence `Squarefree` — and restates
 the weighted factor product as a Mathlib list product.
 -/
 
-namespace HexPolyFpMathlib
+namespace HexPolyFpTheory
 
 open Polynomial
 
@@ -112,7 +112,7 @@ private theorem isUnit_toMathlibPolynomial_of_normalizeMonic_eq_one
 /-- The executable square-free layer's coprimality certificate — the monic
 normalization of the executable gcd reducing to `1` — transports to Mathlib
 coprimality, via the executable Bezout identity. This is the hex-poly-fp
-counterpart of hex-berlekamp-mathlib's
+counterpart of hex-berlekamp-theory's
 `isCoprime_toMathlibPolynomial_of_isUnitPolynomial_gcd`, keyed on the gcd-unit
 phrasing the Yun theorems emit rather than Berlekamp's `isUnitPolynomial`. -/
 theorem isCoprime_toMathlibPolynomial_of_normalizeMonic_gcd_eq_one
@@ -172,7 +172,7 @@ converted through the executable Bezout identity. -/
 theorem squareFreeDecomposition_correct
     [Fact (Nat.Prime p)] (hp : Hex.Nat.Prime p) (f : Hex.FpPoly p) :
     let d := Hex.FpPoly.squareFreeDecomposition hp f
-    Polynomial.C (HexModArithMathlib.ZMod64.toZMod d.unit) *
+    Polynomial.C (HexModArithTheory.ZMod64.toZMod d.unit) *
         (d.factors.map fun sf => toMathlibPolynomial sf.factor ^ sf.multiplicity).prod =
       toMathlibPolynomial f ∧
     (∀ sf ∈ d.factors, Squarefree (toMathlibPolynomial sf.factor)) ∧
@@ -205,9 +205,9 @@ The headline theorem's proof cone must stay on the three standard axioms:
 no `sorry`, no `native_decide`. -/
 
 /--
-info: 'HexPolyFpMathlib.squareFreeDecomposition_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: 'HexPolyFpTheory.squareFreeDecomposition_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
 -/
 #guard_msgs in
 #print axioms squareFreeDecomposition_correct
 
-end HexPolyFpMathlib
+end HexPolyFpTheory

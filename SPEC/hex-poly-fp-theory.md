@@ -1,4 +1,4 @@
-# hex-poly-fp-mathlib (depends on hex-poly-fp + hex-poly-mathlib + hex-mod-arith-mathlib + Mathlib)
+# hex-poly-fp-theory (depends on hex-poly-fp + hex-poly-theory + hex-mod-arith-theory + Mathlib)
 
 The crossing point between the executable prime-field polynomial tower and
 Mathlib's own polynomial type.
@@ -41,12 +41,12 @@ Mathlib's own polynomial type.
   and `squarefree_toMathlibPolynomial_of_normalizeMonic_gcd_eq_one`.
 
 Everything below this library is Hex's own tower: `DensePoly` over `ZMod64`,
-reached through hex-poly-mathlib and hex-mod-arith-mathlib. Everything a
+reached through hex-poly-theory and hex-mod-arith-theory. Everything a
 Mathlib user starts from is on the far side of `fpPolyEquiv`.
 
 ## Headline correctness theorem
 
-`HexPolyFpMathlib.squareFreeDecomposition_correct`: the executable Yun
+`HexPolyFpTheory.squareFreeDecomposition_correct`: the executable Yun
 square-free decomposition is a genuine square-free decomposition in
 `Polynomial (ZMod p)`. For a prime modulus and any input `f`, writing `d` for
 `squareFreeDecomposition hp f` and `T` for `toMathlibPolynomial`:
@@ -74,22 +74,22 @@ three standard axioms.
 ## Ownership
 
 Any library relating an `FpPoly`-backed construction to Mathlib depends on this
-one: hex-gf2-mathlib composes the equivalence with the packed correspondence to
+one: hex-gf2-theory composes the equivalence with the packed correspondence to
 state `GF2Poly ≃+* Polynomial (ZMod 2)`, and the finite-field construction
 libraries need it to speak about their moduli in Mathlib's terms. None of them
 should have to depend on a factoring library to reach Mathlib.
 
-hex-berlekamp-mathlib re-exports the names, so call sites spelling them
-`HexBerlekampMathlib.fpPolyEquiv` resolve unchanged.
+hex-berlekamp-theory re-exports the names, so call sites spelling them
+`HexBerlekampTheory.fpPolyEquiv` resolve unchanged.
 
 The equivalence needs only `ZMod64.Bounds p`, not primality: `FpPoly p` is a
 ring for any admissible modulus, and so is `Polynomial (ZMod p)`. Primality
 enters only through `primeModulus_of_fact`, which carries it as an explicit
 `Fact (Nat.Prime p)` hypothesis. The coprimality transports that consume the
-resulting witness are owned by the consumers, hex-berlekamp-mathlib in
+resulting witness are owned by the consumers, hex-berlekamp-theory in
 particular, because they name that library's predicates.
 
-The dependency on hex-poly-mathlib is narrow and worth naming, since it is not
+The dependency on hex-poly-theory is narrow and worth naming, since it is not
 the obvious one: the generic `DensePoly R ≃+* Polynomial R` cannot be reused
 here, because `ZMod64` deliberately carries no Mathlib `Semiring` instance. The
 edge exists for the list helper `list_getD_map_range_zero`, which the inverse
@@ -101,10 +101,10 @@ This library states the correspondence, the lemmas that follow from it alone,
 and one designated exception: the headline correctness theorem
 `squareFreeDecomposition_correct` for hex-poly-fp's own algorithmic surface,
 together with the transport lemmas that compose into it. hex-poly-fp has no
-other Mathlib companion, so the headline the per-library rule in
+other theory companion, so the headline the per-library rule in
 `PLAN/Conventions.md` requires lives here. Beyond that single theorem and its
 supporting chain, algorithm-level lemmas stay out: a lemma that mentions
 Berlekamp's `basisSize`, `isUnitPolynomial`, or Rabin's test belongs in
-hex-berlekamp-mathlib even when its conclusion is about `toMathlibPolynomial`,
+hex-berlekamp-theory even when its conclusion is about `toMathlibPolynomial`,
 because it is a fact about the factoring algorithm rather than about the
 representation.

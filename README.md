@@ -1,4 +1,4 @@
-# hex-poly-fp-mathlib
+# hex-poly-fp-theory
 
 Part of [`hex`](https://github.com/kim-em/hex-dev), a computer algebra
 library for Lean 4. The aim is fast executable code, fully verified, built
@@ -11,24 +11,24 @@ executable prime-field polynomials `Hex.FpPoly p` to Mathlib's
 coefficients and ring operations in both directions. It also identifies
 degree, leading coefficients, Mathlib's coefficient-sum evaluation,
 composition, and divisibility across the equivalence. It builds on
-[`hex-poly-mathlib`](https://github.com/leanprover/hex-poly-mathlib) and
-[`hex-mod-arith-mathlib`](https://github.com/leanprover/hex-mod-arith-mathlib).
+[`hex-poly-theory`](https://github.com/leanprover/hex-poly-theory) and
+[`hex-mod-arith-theory`](https://github.com/leanprover/hex-mod-arith-theory).
 
 # Quickstart
 
 ```toml
 [[require]]
-name = "hex-poly-fp-mathlib"
-git = "https://github.com/leanprover/hex-poly-fp-mathlib.git"
+name = "hex-poly-fp-theory"
+git = "https://github.com/leanprover/hex-poly-fp-theory.git"
 rev = "main"
 ```
 
 ```lean
-import HexPolyFpMathlib
+import HexPolyFpTheory
 
 noncomputable example {p : Nat} [Hex.ZMod64.Bounds p] :
     Hex.FpPoly p ≃+* Polynomial (ZMod p) :=
-  HexPolyFpMathlib.fpPolyEquiv
+  HexPolyFpTheory.fpPolyEquiv
 ```
 
 # Functionality
@@ -63,7 +63,7 @@ prime-modulus witness from `Fact (Nat.Prime p)`. Runtime-only clients should
 depend on
 [`hex-poly-fp`](https://github.com/leanprover/hex-poly-fp); this package is
 for theorem statements and interoperability involving Mathlib. See the
-[SPEC](SPEC/hex-poly-fp-mathlib.md) for the correspondence contract and
+[SPEC](SPEC/hex-poly-fp-theory.md) for the correspondence contract and
 ownership boundaries.
 
 # Contributing

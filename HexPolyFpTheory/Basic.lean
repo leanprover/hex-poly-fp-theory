@@ -7,8 +7,8 @@ Authors: Kim Morrison
 module
 
 public import HexPolyFp
-public import HexModArithMathlib
-public import HexPolyMathlib
+public import HexModArithTheory
+public import HexPolyTheory
 public import Mathlib.Algebra.Ring.MinimalAxioms
 
 public section
@@ -22,14 +22,14 @@ polynomial type. Everything below it -- `Hex.DensePoly`, `Hex.ZMod64` -- is
 Hex's, and everything a Mathlib user starts from is on the other side of
 `fpPolyEquiv`.
 
-The equivalence lived in `HexBerlekampMathlib` while Berlekamp factoring was
-its only consumer. It is not specific to factoring: `hex-gf2-mathlib` needs it
+The equivalence lived in `HexBerlekampTheory` while Berlekamp factoring was
+its only consumer. It is not specific to factoring: `hex-gf2-theory` needs it
 to state `GF2Poly ≃+* Polynomial (ZMod 2)`, and any library relating an
 `FpPoly`-backed construction to Mathlib needs it too. Keeping it here means
 those consumers do not depend on a factoring library to reach Mathlib.
 -/
 
-namespace HexPolyFpMathlib
+namespace HexPolyFpTheory
 
 noncomputable section
 
@@ -38,62 +38,62 @@ variable {p : Nat} [Hex.ZMod64.Bounds p]
 /-- Interpret an executable `FpPoly p` as a Mathlib polynomial over `ZMod p`. -/
 def fpPolyToPolynomial (f : Hex.FpPoly p) : Polynomial (ZMod p) :=
   Finset.sum (Finset.range f.size) fun i =>
-    Polynomial.monomial i (HexModArithMathlib.ZMod64.toZMod (f.coeff i))
+    Polynomial.monomial i (HexModArithTheory.ZMod64.toZMod (f.coeff i))
 
 /-- Rebuild an executable `FpPoly p` from a Mathlib polynomial over `ZMod p`. -/
 def polynomialToFpPoly (f : Polynomial (ZMod p)) : Hex.FpPoly p :=
   Hex.DensePoly.ofList <|
     (List.range (f.natDegree + 1)).map fun i =>
-      HexModArithMathlib.ZMod64.equiv.symm (f.coeff i)
+      HexModArithTheory.ZMod64.equiv.symm (f.coeff i)
 
 /-- Coefficient view of the direct finite-field transport `fpPolyToPolynomial`,
 the standalone form of `coeff_toMathlibPolynomial` available before the ring
 equivalence is assembled. -/
 theorem coeff_fpPolyToPolynomial (f : Hex.FpPoly p) (n : Nat) :
-    (fpPolyToPolynomial f).coeff n = HexModArithMathlib.ZMod64.toZMod (f.coeff n) := by
+    (fpPolyToPolynomial f).coeff n = HexModArithTheory.ZMod64.toZMod (f.coeff n) := by
   rw [fpPolyToPolynomial, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_monomial]
   rw [Finset.sum_ite_eq' (Finset.range f.size) n
-    (fun i => HexModArithMathlib.ZMod64.toZMod (f.coeff i))]
+    (fun i => HexModArithTheory.ZMod64.toZMod (f.coeff i))]
   by_cases hn : n ∈ Finset.range f.size
   · rw [ite_eq_left hn]
   · rw [ite_eq_right hn, Hex.DensePoly.coeff_eq_zero_of_size_le f
       (Nat.le_of_not_lt (Finset.mem_range.not.mp hn))]
-    exact HexModArithMathlib.ZMod64.toZMod_zero.symm
+    exact HexModArithTheory.ZMod64.toZMod_zero.symm
 
 /-- The finite-field transport `toZMod` distributes over an additive
 `List.range` fold from `0`, converting it to the `ZMod p` range sum. -/
 private theorem toZMod_foldl_add_eq_sum (term : Nat → Hex.ZMod64 p) (m : Nat) :
-    HexModArithMathlib.ZMod64.toZMod
+    HexModArithTheory.ZMod64.toZMod
         ((List.range m).foldl (fun acc i => acc + term i) 0) =
-      ∑ i ∈ Finset.range m, HexModArithMathlib.ZMod64.toZMod (term i) := by
+      ∑ i ∈ Finset.range m, HexModArithTheory.ZMod64.toZMod (term i) := by
   induction m with
   | zero => simp
   | succ m ih =>
       rw [List.range_succ, List.foldl_append]
       simp only [List.foldl_cons, List.foldl_nil]
-      rw [HexModArithMathlib.ZMod64.toZMod_add, ih, Finset.sum_range_succ]
+      rw [HexModArithTheory.ZMod64.toZMod_add, ih, Finset.sum_range_succ]
 
 /-- The transported diagonal term is the `ZMod p` convolution contribution. -/
 private theorem toZMod_diagonalMulCoeffTerm (f g : Hex.FpPoly p) (n i : Nat) :
-    HexModArithMathlib.ZMod64.toZMod (Hex.DensePoly.diagonalMulCoeffTerm f g n i) =
+    HexModArithTheory.ZMod64.toZMod (Hex.DensePoly.diagonalMulCoeffTerm f g n i) =
       if n < i then (0 : ZMod p)
-      else HexModArithMathlib.ZMod64.toZMod (f.coeff i) *
-        HexModArithMathlib.ZMod64.toZMod (g.coeff (n - i)) := by
+      else HexModArithTheory.ZMod64.toZMod (f.coeff i) *
+        HexModArithTheory.ZMod64.toZMod (g.coeff (n - i)) := by
   unfold Hex.DensePoly.diagonalMulCoeffTerm
   by_cases hni : n < i
   · simp only [ite_eq_left hni]
-    exact HexModArithMathlib.ZMod64.toZMod_zero
-  · simp only [ite_eq_right hni, HexModArithMathlib.ZMod64.toZMod_mul]
+    exact HexModArithTheory.ZMod64.toZMod_zero
+  · simp only [ite_eq_right hni, HexModArithTheory.ZMod64.toZMod_mul]
 
 /-- The executable schoolbook multiplication coefficient, transported to
 `ZMod p`, is the truncated convolution sum over the support of `f`. -/
 private theorem toZMod_mulCoeffSum_eq_sum (f g : Hex.FpPoly p) (n : Nat) :
-    HexModArithMathlib.ZMod64.toZMod (Hex.DensePoly.mulCoeffSum f g n) =
+    HexModArithTheory.ZMod64.toZMod (Hex.DensePoly.mulCoeffSum f g n) =
       ∑ i ∈ Finset.range f.size,
         (if n < i then (0 : ZMod p)
-         else HexModArithMathlib.ZMod64.toZMod (f.coeff i) *
-          HexModArithMathlib.ZMod64.toZMod (g.coeff (n - i))) := by
+         else HexModArithTheory.ZMod64.toZMod (f.coeff i) *
+          HexModArithTheory.ZMod64.toZMod (g.coeff (n - i))) := by
   have hdiag : Hex.DensePoly.mulCoeffSum f g n =
       (List.range f.size).foldl
         (fun acc i => acc + Hex.DensePoly.diagonalMulCoeffTerm f g n i) 0 :=
@@ -108,14 +108,14 @@ degree-`n` antidiagonal sum, the `ZMod p` side of the multiplication transport. 
 private theorem sum_ite_diagonal_eq_range_succ (f g : Hex.FpPoly p) (n : Nat) :
     (∑ i ∈ Finset.range f.size,
       (if n < i then (0 : ZMod p)
-       else HexModArithMathlib.ZMod64.toZMod (f.coeff i) *
-        HexModArithMathlib.ZMod64.toZMod (g.coeff (n - i)))) =
+       else HexModArithTheory.ZMod64.toZMod (f.coeff i) *
+        HexModArithTheory.ZMod64.toZMod (g.coeff (n - i)))) =
       ∑ i ∈ Finset.range (n + 1),
-        HexModArithMathlib.ZMod64.toZMod (f.coeff i) *
-          HexModArithMathlib.ZMod64.toZMod (g.coeff (n - i)) := by
+        HexModArithTheory.ZMod64.toZMod (f.coeff i) *
+          HexModArithTheory.ZMod64.toZMod (g.coeff (n - i)) := by
   set term : Nat → ZMod p := fun i =>
-    HexModArithMathlib.ZMod64.toZMod (f.coeff i) *
-      HexModArithMathlib.ZMod64.toZMod (g.coeff (n - i)) with hterm
+    HexModArithTheory.ZMod64.toZMod (f.coeff i) *
+      HexModArithTheory.ZMod64.toZMod (g.coeff (n - i)) with hterm
   set F : Nat → ZMod p := fun i => if n < i then 0 else term i with hF
   have hF_size : ∀ i, f.size ≤ i → F i = 0 := by
     intro i hi
@@ -124,8 +124,8 @@ private theorem sum_ite_diagonal_eq_range_succ (f g : Hex.FpPoly p) (n : Nat) :
     · simp [hni]
     · simp only [hni, ite_false, hterm]
       rw [Hex.DensePoly.coeff_eq_zero_of_size_le f hi]
-      rw [show HexModArithMathlib.ZMod64.toZMod (Zero.zero : Hex.ZMod64 p) = 0 from
-        HexModArithMathlib.ZMod64.toZMod_zero, zero_mul]
+      rw [show HexModArithTheory.ZMod64.toZMod (Zero.zero : Hex.ZMod64 p) = 0 from
+        HexModArithTheory.ZMod64.toZMod_zero, zero_mul]
   have hF_deg : ∀ i, n < i → F i = 0 := by
     intro i hi; simp [hF, hi]
   have hFterm : ∀ i ∈ Finset.range (n + 1), F i = term i := by
@@ -165,30 +165,30 @@ def fpPolyEquiv : Hex.FpPoly p ≃+* Polynomial (ZMod p) where
     apply Hex.DensePoly.ext_coeff
     intro n
     rw [polynomialToFpPoly, Hex.DensePoly.coeff_ofList,
-      HexPolyMathlib.list_getD_map_range_zero]
+      HexPolyTheory.list_getD_map_range_zero]
     by_cases hn : n < (fpPolyToPolynomial f).natDegree + 1
     · simp only [ite_eq_left hn, coeff_fpPolyToPolynomial,
-        HexModArithMathlib.ZMod64.equiv_symm_apply, HexModArithMathlib.ZMod64.ofZMod_toZMod]
+        HexModArithTheory.ZMod64.equiv_symm_apply, HexModArithTheory.ZMod64.ofZMod_toZMod]
     · rw [ite_eq_right hn]
       have hcoeff : (fpPolyToPolynomial f).coeff n = 0 :=
         Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)
       rw [coeff_fpPolyToPolynomial f n] at hcoeff
       have hzero : f.coeff n = 0 := by
-        have := congrArg HexModArithMathlib.ZMod64.ofZMod hcoeff
-        rwa [HexModArithMathlib.ZMod64.ofZMod_toZMod,
-          HexModArithMathlib.ZMod64.ofZMod_zero] at this
+        have := congrArg HexModArithTheory.ZMod64.ofZMod hcoeff
+        rwa [HexModArithTheory.ZMod64.ofZMod_toZMod,
+          HexModArithTheory.ZMod64.ofZMod_zero] at this
       exact hzero.symm
   right_inv := by
     intro P
     apply Polynomial.ext
     intro n
     rw [coeff_fpPolyToPolynomial, polynomialToFpPoly, Hex.DensePoly.coeff_ofList,
-      HexPolyMathlib.list_getD_map_range_zero]
+      HexPolyTheory.list_getD_map_range_zero]
     by_cases hn : n < P.natDegree + 1
-    · simp only [ite_eq_left hn, HexModArithMathlib.ZMod64.equiv_symm_apply,
-        HexModArithMathlib.ZMod64.toZMod_ofZMod]
+    · simp only [ite_eq_left hn, HexModArithTheory.ZMod64.equiv_symm_apply,
+        HexModArithTheory.ZMod64.toZMod_ofZMod]
     · rw [ite_eq_right hn, Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
-      exact HexModArithMathlib.ZMod64.toZMod_zero
+      exact HexModArithTheory.ZMod64.toZMod_zero
   map_mul' := by
     intro f g
     apply Polynomial.ext
@@ -197,8 +197,8 @@ def fpPolyEquiv : Hex.FpPoly p ≃+* Polynomial (ZMod p) where
       toZMod_mulCoeffSum_eq_sum f g n, Polynomial.coeff_mul]
     simp only [coeff_fpPolyToPolynomial]
     rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => HexModArithMathlib.ZMod64.toZMod (f.coeff i) *
-        HexModArithMathlib.ZMod64.toZMod (g.coeff j)) n]
+      (fun i j => HexModArithTheory.ZMod64.toZMod (f.coeff i) *
+        HexModArithTheory.ZMod64.toZMod (g.coeff j)) n]
     exact sum_ite_diagonal_eq_range_succ f g n
   map_add' := by
     intro f g
@@ -208,7 +208,7 @@ def fpPolyEquiv : Hex.FpPoly p ≃+* Polynomial (ZMod p) where
       coeff_fpPolyToPolynomial f n, coeff_fpPolyToPolynomial g n,
       Hex.DensePoly.coeff_add f g n
         (inferInstance : Hex.DensePoly.AddZeroLaw (Hex.ZMod64 p)).add_zero_zero]
-    exact HexModArithMathlib.ZMod64.toZMod_add _ _
+    exact HexModArithTheory.ZMod64.toZMod_add _ _
 
 /-- Interpret an executable `FpPoly p` as a Mathlib polynomial over `ZMod p`. -/
 @[expose]
@@ -224,7 +224,7 @@ theorem fpPolyEquiv_apply (f : Hex.FpPoly p) :
   rfl
 
 /-- Applying the inverse of the ring equivalence is `polynomialToFpPoly`, the
-partner of {name}`HexPolyFpMathlib.fpPolyEquiv_apply` for the backward
+partner of {name}`HexPolyFpTheory.fpPolyEquiv_apply` for the backward
 direction. -/
 @[simp, grind =]
 theorem fpPolyEquiv_symm_apply (f : Polynomial (ZMod p)) :
@@ -234,7 +234,7 @@ theorem fpPolyEquiv_symm_apply (f : Polynomial (ZMod p)) :
 /-- Coefficients are preserved by the equivalence with Mathlib polynomials. -/
 @[simp, grind =]
 theorem coeff_toMathlibPolynomial (f : Hex.FpPoly p) (n : Nat) :
-    (toMathlibPolynomial f).coeff n = HexModArithMathlib.ZMod64.toZMod (f.coeff n) :=
+    (toMathlibPolynomial f).coeff n = HexModArithTheory.ZMod64.toZMod (f.coeff n) :=
   coeff_fpPolyToPolynomial f n
 
 /-- Rebuilding a Mathlib polynomial preserves coefficients, transported back
@@ -242,13 +242,13 @@ through the `ZMod64` equivalence. -/
 @[simp, grind =]
 theorem coeff_polynomialToFpPoly (f : Polynomial (ZMod p)) (n : Nat) :
     (polynomialToFpPoly f).coeff n =
-      HexModArithMathlib.ZMod64.ofZMod (f.coeff n) := by
+      HexModArithTheory.ZMod64.ofZMod (f.coeff n) := by
   unfold polynomialToFpPoly
-  rw [Hex.DensePoly.coeff_ofList, HexPolyMathlib.list_getD_map_range_zero]
+  rw [Hex.DensePoly.coeff_ofList, HexPolyTheory.list_getD_map_range_zero]
   by_cases hn : n < f.natDegree + 1
-  · simp only [hn, ite_true, HexModArithMathlib.ZMod64.equiv_symm_apply]
+  · simp only [hn, ite_true, HexModArithTheory.ZMod64.equiv_symm_apply]
   · rw [ite_eq_right hn, Polynomial.coeff_eq_zero_of_natDegree_lt (by omega),
-      HexModArithMathlib.ZMod64.ofZMod_zero]
+      HexModArithTheory.ZMod64.ofZMod_zero]
     rfl
 
 /-- Monicity of executable finite-field polynomials transfers to Mathlib.
@@ -276,10 +276,10 @@ theorem toMathlibPolynomial_monic (f : Hex.FpPoly p) :
     intro N hN
     rw [coeff_toMathlibPolynomial,
       Hex.DensePoly.coeff_eq_zero_of_size_le f (by omega)]
-    exact HexModArithMathlib.ZMod64.toZMod_zero
+    exact HexModArithTheory.ZMod64.toZMod_zero
   · rw [coeff_toMathlibPolynomial, hlc,
       Hex.DensePoly.leadingCoeff_eq_one_of_monic hmonic]
-    exact HexModArithMathlib.ZMod64.toZMod_one
+    exact HexModArithTheory.ZMod64.toZMod_one
 
 /-- The executable degree transports to Mathlib's `natDegree`, with the zero
 polynomial mapping to degree `0`. No nontriviality hypothesis is needed: in the
@@ -296,7 +296,7 @@ theorem natDegree_toMathlibPolynomial (f : Hex.FpPoly p) :
       apply Polynomial.ext
       intro n
       rw [coeff_toMathlibPolynomial, Hex.DensePoly.coeff_zero, Polynomial.coeff_zero]
-      exact HexModArithMathlib.ZMod64.toZMod_zero
+      exact HexModArithTheory.ZMod64.toZMod_zero
     rw [hzero, Polynomial.natDegree_zero]
   · have hpos : 0 < f.size := Nat.pos_of_ne_zero hsize
     have hdegree_some : f.degree? = some (f.size - 1) := by
@@ -308,22 +308,22 @@ theorem natDegree_toMathlibPolynomial (f : Hex.FpPoly p) :
       intro N hN
       rw [coeff_toMathlibPolynomial,
         Hex.DensePoly.coeff_eq_zero_of_size_le f (by omega)]
-      exact HexModArithMathlib.ZMod64.toZMod_zero
+      exact HexModArithTheory.ZMod64.toZMod_zero
     · apply Polynomial.le_natDegree_of_ne_zero
       rw [coeff_toMathlibPolynomial]
       intro hzero
       apply Hex.DensePoly.coeff_last_ne_zero_of_pos_size f hpos
-      apply (HexModArithMathlib.ZMod64.equiv (p := p)).injective
-      rw [HexModArithMathlib.ZMod64.equiv_apply,
-        HexModArithMathlib.ZMod64.equiv_apply]
-      exact hzero.trans HexModArithMathlib.ZMod64.toZMod_zero.symm
+      apply (HexModArithTheory.ZMod64.equiv (p := p)).injective
+      rw [HexModArithTheory.ZMod64.equiv_apply,
+        HexModArithTheory.ZMod64.equiv_apply]
+      exact hzero.trans HexModArithTheory.ZMod64.toZMod_zero.symm
 
 /-- The executable leading coefficient transports through `toZMod` to
 Mathlib's leading coefficient. -/
 @[simp, grind =]
 theorem leadingCoeff_toMathlibPolynomial (f : Hex.FpPoly p) :
     (toMathlibPolynomial f).leadingCoeff =
-      HexModArithMathlib.ZMod64.toZMod f.leadingCoeff := by
+      HexModArithTheory.ZMod64.toZMod f.leadingCoeff := by
   rw [Polynomial.leadingCoeff, natDegree_toMathlibPolynomial,
     coeff_toMathlibPolynomial]
   by_cases hsize : f.size = 0
@@ -347,7 +347,7 @@ theorem toMathlibPolynomial_derivative (f : Hex.FpPoly p) :
   ext n
   rw [coeff_toMathlibPolynomial,
     Hex.DensePoly.coeff_derivative f n (Lean.Grind.Semiring.mul_zero _),
-    HexModArithMathlib.ZMod64.toZMod_mul, HexModArithMathlib.ZMod64.toZMod_natCast,
+    HexModArithTheory.ZMod64.toZMod_mul, HexModArithTheory.ZMod64.toZMod_natCast,
     Polynomial.coeff_derivative, coeff_toMathlibPolynomial]
   push_cast
   ring
@@ -369,7 +369,7 @@ theorem toMathlibPolynomial_sub (f g : Hex.FpPoly p) :
   intro n
   rw [Polynomial.coeff_sub, coeff_toMathlibPolynomial, coeff_toMathlibPolynomial,
     coeff_toMathlibPolynomial, Hex.DensePoly.coeff_sub_ring,
-    HexModArithMathlib.ZMod64.toZMod_sub]
+    HexModArithTheory.ZMod64.toZMod_sub]
 
 /-- Negation commutes with the finite-field polynomial transport. -/
 @[simp, grind =]
@@ -379,29 +379,29 @@ theorem toMathlibPolynomial_neg (f : Hex.FpPoly p) :
   intro n
   rw [Polynomial.coeff_neg, coeff_toMathlibPolynomial, coeff_toMathlibPolynomial,
     Hex.DensePoly.coeff_neg f n (by show (0 : Hex.ZMod64 p) - 0 = 0; grind),
-    HexModArithMathlib.ZMod64.toZMod_sub]
-  calc HexModArithMathlib.ZMod64.toZMod (0 : Hex.ZMod64 p) -
-        HexModArithMathlib.ZMod64.toZMod (Hex.DensePoly.coeff f n)
-      = 0 - HexModArithMathlib.ZMod64.toZMod (Hex.DensePoly.coeff f n) := by
-        rw [HexModArithMathlib.ZMod64.toZMod_zero]
-    _ = -HexModArithMathlib.ZMod64.toZMod (Hex.DensePoly.coeff f n) := zero_sub _
+    HexModArithTheory.ZMod64.toZMod_sub]
+  calc HexModArithTheory.ZMod64.toZMod (0 : Hex.ZMod64 p) -
+        HexModArithTheory.ZMod64.toZMod (Hex.DensePoly.coeff f n)
+      = 0 - HexModArithTheory.ZMod64.toZMod (Hex.DensePoly.coeff f n) := by
+        rw [HexModArithTheory.ZMod64.toZMod_zero]
+    _ = -HexModArithTheory.ZMod64.toZMod (Hex.DensePoly.coeff f n) := zero_sub _
 
 /-- The constant executable polynomial transports to the Mathlib constant. -/
 theorem toMathlibPolynomial_C (c : Hex.ZMod64 p) :
     toMathlibPolynomial (Hex.DensePoly.C c) =
-      Polynomial.C (HexModArithMathlib.ZMod64.toZMod c) := by
+      Polynomial.C (HexModArithTheory.ZMod64.toZMod c) := by
   apply Polynomial.ext
   intro n
   rw [coeff_toMathlibPolynomial, Hex.DensePoly.coeff_C, Polynomial.coeff_C]
   by_cases hn : n = 0
   · subst hn; rw [ite_eq_left rfl, ite_eq_left rfl]
-  · rw [ite_eq_right hn, ite_eq_right hn]; exact HexModArithMathlib.ZMod64.toZMod_zero
+  · rw [ite_eq_right hn, ite_eq_right hn]; exact HexModArithTheory.ZMod64.toZMod_zero
 
 /-- An executable monomial transports to the corresponding Mathlib monomial. -/
 @[simp, grind =]
 theorem toMathlibPolynomial_monomial (m : Nat) (c : Hex.ZMod64 p) :
     toMathlibPolynomial (Hex.DensePoly.monomial m c) =
-      Polynomial.monomial m (HexModArithMathlib.ZMod64.toZMod c) := by
+      Polynomial.monomial m (HexModArithTheory.ZMod64.toZMod c) := by
   apply Polynomial.ext
   intro n
   rw [coeff_toMathlibPolynomial, Hex.DensePoly.coeff_monomial,
@@ -410,14 +410,14 @@ theorem toMathlibPolynomial_monomial (m : Nat) (c : Hex.ZMod64 p) :
   · subst hn
     simp
   · rw [ite_eq_right hn, ite_eq_right (fun h : m = n => hn h.symm)]
-    exact HexModArithMathlib.ZMod64.toZMod_zero
+    exact HexModArithTheory.ZMod64.toZMod_zero
 
 /-- The monic monomial `X^m` transports to `X^m` over `ZMod p`. -/
 @[simp, grind =]
 theorem toMathlibPolynomial_monomial_one (m : Nat) :
     toMathlibPolynomial (Hex.DensePoly.monomial m (1 : Hex.ZMod64 p)) =
       (Polynomial.X : Polynomial (ZMod p)) ^ m := by
-  rw [toMathlibPolynomial_monomial, HexModArithMathlib.ZMod64.toZMod_one,
+  rw [toMathlibPolynomial_monomial, HexModArithTheory.ZMod64.toZMod_one,
     Polynomial.monomial_one_right_eq_X_pow]
 
 /-- The executable indeterminate transports to Mathlib's `X`. -/
@@ -427,9 +427,9 @@ theorem toMathlibPolynomial_X :
   intro n
   rw [coeff_toMathlibPolynomial, Hex.FpPoly.coeff_X, Polynomial.coeff_X]
   by_cases hn : n = 1
-  · subst hn; rw [ite_eq_left rfl, ite_eq_left rfl, HexModArithMathlib.ZMod64.toZMod_one]
+  · subst hn; rw [ite_eq_left rfl, ite_eq_left rfl, HexModArithTheory.ZMod64.toZMod_one]
   · rw [ite_eq_right hn, ite_eq_right (show ¬ (1 = n) by omega),
-      HexModArithMathlib.ZMod64.toZMod_zero]
+      HexModArithTheory.ZMod64.toZMod_zero]
 
 /-- Divisibility transports along the finite-field polynomial map. -/
 theorem toMathlibPolynomial_dvd {f g : Hex.FpPoly p} (h : f ∣ g) :
@@ -455,7 +455,7 @@ theorem eval₂_toMathlibPolynomial {S : Type*} [Semiring S]
     (h : ZMod p →+* S) (f : Hex.FpPoly p) (x : S) :
     (toMathlibPolynomial f).eval₂ h x =
       ∑ i ∈ Finset.range f.size,
-        h (HexModArithMathlib.ZMod64.toZMod (f.coeff i)) * x ^ i := by
+        h (HexModArithTheory.ZMod64.toZMod (f.coeff i)) * x ^ i := by
   change (fpPolyToPolynomial f).eval₂ h x = _
   unfold fpPolyToPolynomial
   rw [Polynomial.eval₂_finsetSum]
@@ -482,7 +482,7 @@ out of the executable polynomials.
 
 /-- The executable prime-field polynomials are a Mathlib commutative ring, with
 the executable operations. Built from the laws `HexPolyFp.Ring` proves rather
-than transported along {name}`HexPolyFpMathlib.fpPolyEquiv`, which would attach
+than transported along {name}`HexPolyFpTheory.fpPolyEquiv`, which would attach
 the right laws to Mathlib's operations instead of these.
 
 `sub` and `neg` are pinned to the executable ones rather than left at the
@@ -506,10 +506,10 @@ instance commRing : CommRing (Hex.FpPoly p) :=
 /-- Mathlib's `CommRing` structure on the executable machine-word residues,
 with the executable operations. `Hex.ZMod64 p` carries only `Lean.Grind.CommRing`,
 so bridge theorems stated over Mathlib's `CommRing` reach it through this
-transport; `HexPolyMathlib.toGrind_commRingOfGrind` returns their conclusions to
+transport; `HexPolyTheory.toGrind_commRingOfGrind` returns their conclusions to
 the executable instance. -/
 @[instance_reducible, expose] def zmod64CommRing : CommRing (Hex.ZMod64 p) :=
-  HexPolyMathlib.commRingOfGrind
+  HexPolyTheory.commRingOfGrind
 
 /-- The executable zero polynomial transports to Mathlib's zero polynomial. -/
 @[simp, grind =]
@@ -555,7 +555,7 @@ executable constant. -/
 @[simp, grind =]
 theorem polynomialToFpPoly_C (c : ZMod p) :
     polynomialToFpPoly (Polynomial.C c) =
-      Hex.DensePoly.C (HexModArithMathlib.ZMod64.ofZMod c) := by
+      Hex.DensePoly.C (HexModArithTheory.ZMod64.ofZMod c) := by
   apply Hex.DensePoly.ext_coeff
   intro n
   rw [coeff_polynomialToFpPoly, Polynomial.coeff_C, Hex.DensePoly.coeff_C]
@@ -563,7 +563,7 @@ theorem polynomialToFpPoly_C (c : ZMod p) :
   · subst hn
     simp
   · rw [ite_eq_right hn, ite_eq_right hn,
-      HexModArithMathlib.ZMod64.ofZMod_zero]
+      HexModArithTheory.ZMod64.ofZMod_zero]
     rfl
 
 /-- The inverse transport commutes with polynomial negation. -/
@@ -602,7 +602,7 @@ executable monomial. -/
 @[simp, grind =]
 theorem polynomialToFpPoly_monomial (n : Nat) (c : ZMod p) :
     polynomialToFpPoly (Polynomial.monomial n c) =
-      Hex.DensePoly.monomial n (HexModArithMathlib.ZMod64.ofZMod c) := by
+      Hex.DensePoly.monomial n (HexModArithTheory.ZMod64.ofZMod c) := by
   apply Hex.DensePoly.ext_coeff
   intro i
   rw [coeff_polynomialToFpPoly, Polynomial.coeff_monomial,
@@ -611,23 +611,23 @@ theorem polynomialToFpPoly_monomial (n : Nat) (c : ZMod p) :
   · subst hi
     simp
   · rw [ite_eq_right hi, ite_eq_right (fun h : n = i => hi h.symm),
-      HexModArithMathlib.ZMod64.ofZMod_zero]
+      HexModArithTheory.ZMod64.ofZMod_zero]
     rfl
 
 /-- The Horner polynomial obtained by transporting a low-to-high executable
 coefficient list to `ZMod p`. -/
 private def fpHornerList (l : List (Hex.ZMod64 p)) : Polynomial (ZMod p) :=
   l.foldr (fun c acc =>
-    Polynomial.C (HexModArithMathlib.ZMod64.toZMod c) + Polynomial.X * acc) 0
+    Polynomial.C (HexModArithTheory.ZMod64.toZMod c) + Polynomial.X * acc) 0
 
 private theorem coeff_fpHornerList : ∀ (l : List (Hex.ZMod64 p)) (n : Nat),
     (fpHornerList l).coeff n =
-      HexModArithMathlib.ZMod64.toZMod (l.getD n (Zero.zero : Hex.ZMod64 p))
+      HexModArithTheory.ZMod64.toZMod (l.getD n (Zero.zero : Hex.ZMod64 p))
   | [], n => by
       simp [fpHornerList]
-      exact HexModArithMathlib.ZMod64.toZMod_zero.symm
+      exact HexModArithTheory.ZMod64.toZMod_zero.symm
   | c :: cs, n => by
-      show (Polynomial.C (HexModArithMathlib.ZMod64.toZMod c) +
+      show (Polynomial.C (HexModArithTheory.ZMod64.toZMod c) +
           Polynomial.X * fpHornerList cs).coeff n = _
       cases n with
       | zero => simp
@@ -640,10 +640,10 @@ private theorem fpHornerList_comp (M : Polynomial (ZMod p)) :
     ∀ l : List (Hex.ZMod64 p),
       (fpHornerList l).comp M =
         l.foldr (fun c acc =>
-          Polynomial.C (HexModArithMathlib.ZMod64.toZMod c) + M * acc) 0
+          Polynomial.C (HexModArithTheory.ZMod64.toZMod c) + M * acc) 0
   | [] => by simp [fpHornerList]
   | c :: cs => by
-      show (Polynomial.C (HexModArithMathlib.ZMod64.toZMod c) +
+      show (Polynomial.C (HexModArithTheory.ZMod64.toZMod c) +
           Polynomial.X * fpHornerList cs).comp M = _
       rw [Polynomial.add_comp, Polynomial.C_comp, Polynomial.mul_comp,
         Polynomial.X_comp, fpHornerList_comp M cs]
@@ -671,7 +671,7 @@ theorem toMathlibPolynomial_compose (f g : Hex.FpPoly p) :
   have hlist : ∀ l : List (Hex.ZMod64 p),
       toMathlibPolynomial (Hex.DensePoly.composeCoeffList l g) =
         l.foldr (fun c acc =>
-          Polynomial.C (HexModArithMathlib.ZMod64.toZMod c) +
+          Polynomial.C (HexModArithTheory.ZMod64.toZMod c) +
             toMathlibPolynomial g * acc) 0 := by
     intro l
     induction l with
@@ -699,4 +699,4 @@ theorem linearPow_eq_pow (b : Hex.FpPoly p) : ∀ k, Hex.FpPoly.linearPow b k = 
 
 end
 
-end HexPolyFpMathlib
+end HexPolyFpTheory

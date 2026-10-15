@@ -6,11 +6,11 @@ Authors: Kim Morrison
 
 module
 
-public import HexPolyFpMathlib.Basic
-public import HexPolyFpMathlib.SquareFree
+public import HexPolyFpTheory.Basic
+public import HexPolyFpTheory.SquareFree
 
 /-!
-`HexPolyFpMathlib` relates the executable prime-field polynomial representation
+`HexPolyFpTheory` relates the executable prime-field polynomial representation
 `Hex.FpPoly p` to Mathlib's `Polynomial (ZMod p)`, through the ring equivalence
 `fpPolyEquiv`. It is the crossing point between the executable polynomial tower
 and Mathlib's own polynomial type, and it is deliberately independent of any
