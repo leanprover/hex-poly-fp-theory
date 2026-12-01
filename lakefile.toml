@@ -9,17 +9,17 @@ leanOptions = [
 [[require]]
 name = "HexPolyTheory"
 git = "https://github.com/leanprover/hex-poly-theory.git"
-rev = "v0.10.0"
+rev = "v0.11.0"
 
 [[require]]
 name = "HexPolyFp"
 git = "https://github.com/leanprover/hex-poly-fp.git"
-rev = "v0.10.0"
+rev = "v0.11.0"
 
 [[require]]
 name = "HexModArithTheory"
 git = "https://github.com/leanprover/hex-mod-arith-theory.git"
-rev = "v0.10.0"
+rev = "v0.11.0"
 
 [[require]]
 name = "mathlib"
